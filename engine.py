@@ -5,14 +5,22 @@ class Value:
         self.op = op
         self.grad = 0
 
+    def __repr__(self):
+        return f"Value(data = {self.data}, grad = {self.grad})"
+
+    def __add__(self, other):
+        return Value(self.data + other.data, (self, other), "+")
+
+    def __mul__(self, other):
+        return Value(self.data * other.data, (self, other), "*")
+
 a = Value(2)
 b = Value(-3)
 c = Value(10)
 f = Value(-2)
-e = Value(-6, (a,b), "*")
-d = Value(4, (e,c), "+")
-L = Value(-8, (d,f), "*")
+e = a * b
+d = e + c
+L = d*f
 
-print(L.parents)
-print(L.parents[0].parents)
-print(L.parents[1].parents)
+print(f"L = {L}")
+print(f"L's parents = {L.parents[0]} and {L.parents[1]}")
