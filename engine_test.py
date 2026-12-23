@@ -1,4 +1,5 @@
 from engine import Value
+import math
 
 def check(f, x0):
     h = 1e-5
@@ -7,7 +8,7 @@ def check(f, x0):
     obj2.backward()
     grad_obj = obj1.grad
 
-    grad_func = (f(x0+h) - f(x0-h)) / (2*h)
+    grad_func = (f(Value(x0+h)).data - f(Value(x0-h)).data) / (2*h)
 
     err = abs((grad_obj - grad_func) / grad_obj)
 
@@ -15,7 +16,8 @@ def check(f, x0):
 
     print(f"grad: obj --> {grad_obj}, diff --> {grad_func}, err --> {err}")
 
-check(lambda x: -x, 2)
-check(lambda x: x - 3, 2)
-check(lambda x: 3 - x, 2)
-check(lambda x: x ** 3, 2)
+check(lambda x: x.exp(), 2)
+print(f"{math.e ** 2}")
+
+for i in [0, 0.5, 3]:
+    check(lambda x: x.tanh(), i)

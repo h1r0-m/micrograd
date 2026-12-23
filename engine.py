@@ -38,6 +38,12 @@ class Value:
     def __pow__(self, other):
         return Value(self.data ** other, (self, Value(other)), "**")
 
+    def exp(self):
+        return Value(math.exp(self.data), (self,), "exp")
+
+    def tanh(self):
+        return Value(math.tanh(self.data), (self,), "tanh") 
+
     def back_step(self):
         match self.op:
             case "+":
@@ -48,6 +54,10 @@ class Value:
                 self.parents[1].grad += self.grad * self.parents[0].data
             case "**":
                 self.parents[0].grad += self.grad * (self.parents[1].data * (self.parents[0].data ** (self.parents[1].data - 1)))
+            case "exp":
+                self.parents[0].grad += self.grad * self.data
+            case "tanh":
+                self.parents[0].grad += self.grad * (1-self.data ** 2)
 
     def backward(self):
         self.grad = 1
