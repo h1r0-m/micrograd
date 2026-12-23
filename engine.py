@@ -1,3 +1,5 @@
+import math
+
 class Value:
     def __init__(self, data, parents = (), op = ""):
         self.data = data
@@ -24,6 +26,18 @@ class Value:
     def __rmul__(self, other):
         return self * other
 
+    def __neg__(self):
+        return self * -1
+
+    def __sub__(self, other):
+        return self + -other
+
+    def __rsub__(self, other):
+        return -(self-other)
+
+    def __pow__(self, other):
+        return Value(self.data ** other, (self, Value(other)), "**")
+
     def back_step(self):
         match self.op:
             case "+":
@@ -32,6 +46,8 @@ class Value:
             case "*":
                 self.parents[0].grad += self.grad * self.parents[1].data
                 self.parents[1].grad += self.grad * self.parents[0].data
+            case "**":
+                self.parents[0].grad += self.grad * (self.parents[1].data * (self.parents[0].data ** (self.parents[1].data - 1)))
 
     def backward(self):
         self.grad = 1

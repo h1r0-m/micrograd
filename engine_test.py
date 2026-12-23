@@ -1,29 +1,21 @@
 from engine import Value
 
-def L_func(a):
-    c = a*a
-    d = c + 1
-    L = c * d
-    return L
+def check(f, x0):
+    h = 1e-5
+    obj1 = Value(x0)
+    obj2 = f(obj1)
+    obj2.backward()
+    grad_obj = obj1.grad
 
-def a_grad(a,h):
-    grad = (L_func(a+h) - L_func(a-h))/(2*h)
-    return grad
+    grad_func = (f(x0+h) - f(x0-h)) / (2*h)
 
-def L_obj(a_val):
-    a = Value(a_val)
-    one = Value(1)
-    c = a * a
-    d = c + one
-    L = c * d
-    return a,c,d,L
+    err = abs((grad_obj - grad_func) / grad_obj)
 
-for h in [1e-2, 1e-5, 1e-10]:
-    a_val = 3
-    a_grad_func = a_grad(a_val, h)
+    assert err < 1e-6, f"rel error is {err}"
 
-    a,c,d,L = L_obj(a_val)
+    print(f"grad: obj --> {grad_obj}, diff --> {grad_func}, err --> {err}")
 
-    L.backward()
-
-    print(f"gradients: using backward --> {a.grad}, using finite differences (h = {h}) --> {a_grad_func}, abs err --> {abs((a.grad - a_grad_func)/a.grad)}")
+check(lambda x: -x, 2)
+check(lambda x: x - 3, 2)
+check(lambda x: 3 - x, 2)
+check(lambda x: x ** 3, 2)
