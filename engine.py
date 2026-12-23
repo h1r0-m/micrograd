@@ -41,20 +41,21 @@ class Value:
 
         for nodes in reversed(topo):
             nodes.back_step()
-          
-a = Value(2)
-b = Value(-3)
-c = Value(10)
-f = Value(-2)
-e = a * b
-d = e + c
-L = d*f
-L.backward()
 
-print(f"grads: a = {a.grad}, b = {b.grad}, c = {c.grad}, f = {f.grad}")
+if __name__ == "__main__":     
+    a = Value(2)
+    b = Value(-3)
+    c = Value(10)
+    f = Value(-2)
+    e = a * b
+    d = e + c
+    L = d*f
+    L.backward()
 
-x = Value(3)
-y = x*x
-y.backward()
+    print(f"grads: a = {a.grad}, b = {b.grad}, c = {c.grad}, f = {f.grad}")
 
-print(f"x grad = {x.grad}")
+    x = Value(3)
+    y = x*x
+    y.backward()
+
+    print(f"x grad = {x.grad}")
