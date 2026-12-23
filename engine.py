@@ -9,10 +9,20 @@ class Value:
         return f"Value(data = {self.data}, grad = {self.grad})"
 
     def __add__(self, other):
+        if not isinstance(other, Value):
+            other = Value(other)
         return Value(self.data + other.data, (self, other), "+")
 
+    def __radd__(self, other):
+        return self + other
+
     def __mul__(self, other):
+        if not isinstance(other, Value):
+            other = Value(other)
         return Value(self.data * other.data, (self, other), "*")
+
+    def __rmul__(self, other):
+        return self * other
 
     def back_step(self):
         match self.op:
